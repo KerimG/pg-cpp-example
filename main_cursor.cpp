@@ -23,11 +23,13 @@ int main()
     std::cout << "Connected to database!" << std::endl;
 
     long long sum = 0;
+    int batch_size = 1;
+    int count = 0;
 
-    for (int i = 0; true; i += 10)
+    for (int i = 0; true; i += batch_size)
     {
       // Fetch a batch of rows from the cursor
-      pqxx::result batch = cursor.retrieve(i, i + 10);
+      pqxx::result batch = cursor.retrieve(i, i + batch_size);
 
       if (batch.empty())
       {
@@ -39,11 +41,13 @@ int main()
         // Access fields by name; adjust type if your id is BIGINT
         int id = row["id"].as<int>();
         sum += id;
+        count += 1;
       }
     }
 
     std::cout << "Done fetching data." << std::endl;
     std::cout << "Sum of IDs: " << sum << std::endl;
+    std::cout << "Total rows processed: " << count << std::endl;
   }
   catch (const std::exception &e)
   {

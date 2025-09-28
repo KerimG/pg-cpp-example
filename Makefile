@@ -11,6 +11,7 @@ SRC := main.cpp
 CURSORTARGET := db_cursor
 
 all: $(TARGET) $(CURSORTARGET)
+cursor: $(CURSORTARGET)
 
 $(TARGET): $(SRC)
 	$(CXX) -o $@ $(SRC) $(CXXFLAGS) $(LIBS)
