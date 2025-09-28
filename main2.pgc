@@ -1,0 +1,53 @@
+#include <iostream>
+#include <ecpglib.h>
+#include <ecpgerrno.h>
+#include <sqlca.h>
+
+EXEC SQL INCLUDE sqlca;
+
+int main() {
+    EXEC SQL CONNECT TO DEFAULT;
+
+    if (sqlca.sqlcode < 0) {
+        std::cerr << "Connection failed: " << sqlca.sqlerrm.sqlerrmc << std::endl;
+        return 1;
+    }
+
+    std::cout << "Connected to PostgreSQL successfully!" << std::endl;
+
+    // Declare a cursor for fetching data
+    EXEC SQL DECLARE my_cursor CURSOR FOR SELECT id, first_name FROM mock_data;
+
+    EXEC SQL OPEN my_cursor;
+    if (sqlca.sqlcode < 0) {
+        std::cerr << "Error opening cursor: " << sqlca.sqlerrm.sqlerrmc << std::endl;
+        return 1;
+    }
+
+    // Declare host variables
+    EXEC SQL BEGIN DECLARE SECTION;
+        int id;
+        char name[100];
+    EXEC SQL END DECLARE SECTION;
+
+    while (true) {
+        EXEC SQL FETCH my_cursor INTO :id, :name;
+
+        if (sqlca.sqlcode == 100) break; // End of result set
+        if (sqlca.sqlcode < 0) {
+            std::cerr << "Error fetching data: " << sqlca.sqlerrm.sqlerrmc << std::endl;
+            break;
+        }
+
+        std::cout << "ID: " << id << ", Name: " << name << std::endl;
+    }
+
+    EXEC SQL CLOSE my_cursor;
+    if (sqlca.sqlcode < 0) {
+        std::cerr << "Error closing cursor: " << sqlca.sqlerrm.sqlerrmc << std::endl;
+    }
+
+    EXEC SQL DISCONNECT ALL;
+    std::cout << "Done fetching data." << std::endl;
+    return 0;
+}
